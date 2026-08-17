@@ -347,7 +347,7 @@ class GRU(Operator):
             input_data = [input_data]
         session_inputs = session.get_inputs()
         if reshape_input_dims is not None:
-            input_data[0] = np.reshape(input_data, reshape_input_dims)
+            input_data[0] = np.reshape(input_data[0], reshape_input_dims)
         if len(session_inputs) == 2:
             input_data = [input_data[0], prev_output]
         assert len(session_inputs) == len(
@@ -490,6 +490,7 @@ class GRU(Operator):
                                      num_iterations=num_iterations,
                                      use_bias=use_bias,
                                      use_initial_h=use_initial_h))
+        assert maxabsdiff < 1e-5, f'GRU reconstruction max abs diff too large: {maxabsdiff}'
         return maxabsdiff
 
 
