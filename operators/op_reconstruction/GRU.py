@@ -440,9 +440,11 @@ class GRU(Operator):
                 prev_output = session_output[0]
                 iteration_outputs.append(prev_output)
             session_outputs.append(iteration_outputs)
+        maxabsdiff = 0.0
         for iteration in range(num_iterations):
-            maxabsdiff = np.abs(session_outputs[0][iteration].flatten().astype(np.float32) -
-                                session_outputs[1][iteration].flatten().astype(np.float32)).max()
+            iter_diff = np.abs(session_outputs[0][iteration].flatten().astype(np.float32) -
+                               session_outputs[1][iteration].flatten().astype(np.float32)).max()
+            maxabsdiff = max(maxabsdiff, iter_diff)
         info(
             f'Max absdiff between {onnx_paths[0]} and {onnx_paths[1]} after {num_iterations} iterations: {maxabsdiff}'
         )
@@ -490,6 +492,7 @@ class GRU(Operator):
                                      num_iterations=num_iterations,
                                      use_bias=use_bias,
                                      use_initial_h=use_initial_h))
+        assert maxabsdiff < 1e-5, f'GRU reconstruction max abs diff too large: {maxabsdiff}'
         return maxabsdiff
 
 
